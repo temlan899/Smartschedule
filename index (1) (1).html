@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smart Schedule 4.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1116;--card:#181d26;--soft:#222937;--line:#2a3241;--text:#f1f4f9;--muted:#98a3b6;--accent:#6c8cff;--on:#fff;--ok:#3ecf97;--bad:#ff7d8f;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f3f5f9;--card:#fff;--soft:#e9edf5;--line:#dfe4ee;--text:#151a24;--muted:#626d82;--accent:#3d5fe0;--ok:#11875c;--bad:#c22f48}}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:120px;overflow-wrap:anywhere;line-height:1.45}
+button,input,textarea,select{font:inherit;color:inherit}button,.btn{cursor:pointer}
+:focus-visible,.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px max(16px,calc((100% - 760px)/2));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.3px}
+.logo-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--accent);color:var(--on)}
+header>span{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.avatar{width:40px;height:40px;border-radius:50%;object-fit:cover}
+main{width:min(760px,100% - 32px);margin:18px auto}.page.active{display:block}.page{display:none}
+h1{font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1.15;margin-bottom:6px}h2{font-size:19px;font-weight:800;margin:30px 0 12px}h2:empty{margin:8px 0}
+.muted,small{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);background:var(--accent);color:var(--on);border-radius:24px 24px 0 0;margin-top:20px;padding:22px 20px 12px}
+.grid .card{background:none;border:0;padding:0;margin:0}.grid small{color:var(--on);opacity:.85}
+.grid .card:last-child{order:-1}.grid{grid-template-columns:1.5fr 1fr 1fr;align-items:end}
+.stat{font-size:30px;font-weight:800;line-height:1.2}#percent{font-size:52px;letter-spacing:-2px}
+progress{display:block;width:100%;height:22px;appearance:none;border:0;background:var(--accent);padding:0 20px 14px;border-radius:0 0 24px 24px}
+progress::-webkit-progress-bar{background:#ffffff40;border-radius:9px}progress::-webkit-progress-value{background:#fff;border-radius:9px}progress::-moz-progress-bar{background:#fff;border-radius:9px}
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.action{text-align:left;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.action strong{display:block;font-size:15px}.action span{color:var(--muted);font-size:12px}
+.card,.item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px;min-width:0}
+.item p{margin-top:6px}.item small{display:block}.unread{border-color:var(--accent)}.done b{text-decoration:line-through;color:var(--muted)}
+#lessonList .item{border-radius:6px;margin-bottom:4px}#lessonList .item:first-child{border-radius:18px 18px 6px 6px}#lessonList .item:last-child{border-radius:6px 6px 18px 18px}
+.empty{text-align:center;padding:28px;color:var(--muted);background:var(--card);border-radius:18px}
+.btn{display:inline-block;border:0;border-radius:12px;padding:11px 16px;margin:8px 6px 0 0;background:var(--accent);color:var(--on);font-weight:700;font-size:14px}
+.btn.secondary{background:var(--soft);color:var(--text)}.btn.danger{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+button:active{transform:scale(.97)}
+.field{display:block;width:100%;padding:13px 14px;margin:6px 0 12px;background:var(--soft);border:1px solid transparent;border-radius:12px}.field:focus{border-color:var(--accent)}select.field{background:var(--soft)}
+.day-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px}
+.day-tab{flex:1;min-width:46px;padding:12px 0;border:0;border-radius:14px;background:var(--card);color:var(--muted);font-weight:700;font-size:13px}.day-tab.active{background:var(--accent);color:var(--on)}
+.timer{text-align:center;padding:24px 16px}
+.time{--p:100%;width:220px;height:220px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;background:radial-gradient(closest-side,var(--card) 88%,transparent 89%),conic-gradient(var(--accent) var(--p),var(--soft) 0)}
+.file{position:absolute;width:1px;height:1px;opacity:0}
+.photo{display:flex;align-items:center;gap:14px;margin-bottom:16px}.photo img,.photo i{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--soft)}
+nav{position:fixed;z-index:20;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:600px;margin:auto;display:flex;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px #0004}
+nav button{flex:1;min-width:0;background:none;border:0;border-radius:16px;padding:8px 0;font-size:10px;font-weight:600;color:var(--muted)}nav button.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+nav svg{display:block;margin:0 auto 4px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+dialog{margin:auto;width:min(430px,92%);max-height:85vh;background:var(--card);color:var(--text);border:0;border-radius:24px;padding:22px}dialog::backdrop{background:#000a}dialog h2{margin-top:0}
+#toast{position:fixed;left:16px;right:16px;bottom:110px;z-index:30;max-width:500px;margin:auto;text-align:center;box-shadow:0 10px 30px #0005}
+@media(max-width:520px){.quick-actions{grid-template-columns:1fr}#headerName{display:none}h1{font-size:26px}#percent{font-size:44px}}
+body.shared:not(.boss) #schedule .btn:not(.day-tab){display:none}
+
+/* неон */
+:root,:root:root{color-scheme:dark;--bg:#05050c;--card:#14142299;--soft:#ffffff14;--line:#ffffff1f;--text:#f5f6ff;--muted:#a3a6c2;--accent:#7b5cff;--cyan:#27e4ff;--pink:#ff3fb4;--lime:#a6ff4d;--on:#fff;--ok:#a6ff4d;--bad:#ff7d9c}
+body{font-family:-apple-system,BlinkMacSystemFont,Manrope,system-ui,sans-serif;background:radial-gradient(420px 380px at 100% 0,#7b5cff55,transparent),radial-gradient(380px 380px at 0 45%,#27e4ff30,transparent),radial-gradient(420px 420px at 90% 100%,#ff3fb433,transparent),var(--bg);background-attachment:fixed}
+h1{font-size:34px}h2{font-size:21px}
+.logo-mark{background:linear-gradient(135deg,var(--cyan),var(--accent),var(--pink));box-shadow:0 0 22px #7b5cffaa}
+.card,.item,.action,.empty,nav,dialog{border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.card,.item,.action,.empty{border-radius:24px;box-shadow:inset 0 1px 0 #ffffff14}
+dialog{background:#15152af2}
+.grid{background:linear-gradient(135deg,#3a1fd1,#7b2ff7 55%,#d6248f);box-shadow:0 -6px 40px #7b5cff55;border-radius:28px 28px 0 0}
+progress{background:linear-gradient(135deg,#3a1fd1,#7b2ff7 55%,#d6248f);border-radius:0 0 28px 28px;box-shadow:0 16px 40px #7b5cff55}
+progress::-webkit-progress-value{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}progress::-moz-progress-bar{background:var(--cyan)}
+.action{--c:var(--cyan);border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--c) 30%,transparent)}
+.action:nth-child(2){--c:var(--pink)}.action:nth-child(3){--c:var(--lime)}.action strong{color:var(--c);font-size:16px}
+.btn{border-radius:999px;background:linear-gradient(135deg,#5b3df5,#b52bd0);box-shadow:0 0 18px #7b5cff66}.btn.secondary{box-shadow:none}
+.day-tab.active{box-shadow:0 0 18px var(--accent)}
+.time{background:radial-gradient(closest-side,#0d0d1b 86%,transparent 87%),conic-gradient(var(--cyan),var(--accent) var(--p),var(--soft) 0);box-shadow:0 0 50px #27e4ff44;text-shadow:0 0 18px #27e4ff99}
+#today .item{display:flex;align-items:center;gap:14px;margin-bottom:8px}#today i{font-style:normal;font-weight:800;width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:#27e4ff1f;color:var(--cyan)}
+nav{background:#12121fcc;border-radius:30px}nav button.active{color:var(--cyan);background:#27e4ff1c}nav button.active svg{filter:drop-shadow(0 0 6px var(--cyan))}
+
+.hello{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.ring{--p:0%;width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:19px;background:radial-gradient(closest-side,#0d0d1b 76%,transparent 78%),conic-gradient(var(--cyan) var(--p),var(--soft) 0);box-shadow:0 0 24px #27e4ff44}
+#ring #percent{font-size:19px;letter-spacing:0}
+.next{padding:24px;border-radius:30px;background:linear-gradient(135deg,#3a1fd1,#7b2ff7 55%,#d6248f);box-shadow:0 12px 44px #7b5cff66}.next>*{display:block}.next small{color:#fff}.next strong{font-size:30px;line-height:1.15;margin:8px 0}
+.wide{display:block;width:100%;margin:12px 0 0;padding:16px}
+.chips{display:flex;gap:8px;margin:12px 0;overflow-x:auto;padding:3px}
+.chip{flex:1;padding:11px 8px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-weight:700;white-space:nowrap}.chip.on{background:var(--accent);box-shadow:0 0 16px var(--accent)}
+.fab{position:fixed;right:max(18px,calc((100% - 760px)/2));bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:15;width:60px;height:60px;border:0;border-radius:50%;font-size:32px;background:linear-gradient(135deg,#5b3df5,#d6248f);box-shadow:0 0 28px #b52bd0aa}
+#tasks.page.active{animation:none;padding-bottom:80px}
+.bell{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--soft)}.bell svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;vertical-align:middle}.bell i{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--pink);box-shadow:0 0 8px var(--pink)}
+/* вкладка «Контрольные» */
+#exams a.btn{text-align:center;text-decoration:none;margin-top:6px}#exams .card p+p{margin-top:12px}#exams>p{text-align:center;margin-top:14px}
+nav button{white-space:nowrap}@media(max-width:380px){nav{left:6px;right:6px;padding:5px 2px}nav button{font-size:9px;letter-spacing:-.2px}}
+</style></head><body>
+<header><div class="logo"><div class="logo-mark">S</div><div>Smart Schedule <small>4.0</small></div></div><span><button class="bell" onclick="showPage('notifications')" aria-label="Уведомления"><svg viewBox="0 0 24 24"><path d="M6 17V9a6 6 0 0 1 12 0v8zM10 21h4"/></svg><i id="dot" hidden></i></button><span id="headerName"></span><img class="avatar" id="headerAvatar" alt=""></span></header>
+<main>
+<section class="page active" id="home">
+<div class="hello"><div><h1 id="greeting"></h1><p class="muted" id="currentDate"></p><p class="muted">Выполнено <span id="doneTasks"></span> из <span id="totalTasks"></span></p></div><div class="ring" id="ring"><b id="percent"></b></div></div>
+<div class="next" id="next"></div>
+<button class="btn wide" onclick="showPage('timer')">Начать учиться</button>
+<h2>Ближайшие задания</h2><div id="homeTasks"></div>
+<h2 id="todayTitle"></h2><div id="today"></div>
+<button class="action wide" onclick="showPage('tests')"><strong>Тесты</strong><span>Проверить свои знания</span></button>
+</section>
+<section class="page" id="timer"><h1>Таймер учёбы</h1><div class="card timer"><div class="time" id="clock"></div>
+<select class="field" id="duration" onchange="resetTimer()"><option value="25">25 минут</option><option value="45" selected>45 минут</option><option value="60">60 минут</option><option value="90">90 минут</option></select>
+<button class="btn" onclick="startTimer()">Старт</button><button class="btn secondary" onclick="pauseTimer()">Пауза</button><button class="btn secondary" onclick="resetTimer()">Сброс</button></div>
+</section>
+<section class="page" id="schedule"><h1>Расписание</h1><div class="chips" id="gradeChips"></div><select hidden id="grade" onchange="setGrade(this.value)" aria-label="Класс"><option>8А</option><option>8Б</option><option>8В</option><option>8Г</option></select><div class="day-tabs" id="days"></div><h2 id="dayName"></h2><button class="btn" onclick="openForm('lesson')">Добавить урок</button><h2></h2><div id="lessonList"></div></section>
+<section class="page" id="tasks"><h1>Задания</h1><button class="fab" onclick="openForm('task')" aria-label="Добавить задание">+</button>
+<div class="chips" id="filterChips"></div><select hidden id="filter" onchange="render()"><option value="all">Все задания</option><option value="active">Невыполненные</option><option value="done">Выполненные</option></select><div id="taskList"></div></section>
+<section class="page" id="tests"><h1>Тесты</h1><button class="btn" onclick="openForm('test')">Создать тест</button><h2>Мои тесты</h2><div id="testList"></div><h2>История результатов</h2><div id="history"></div></section>
+<section class="page" id="notifications"><h1>Уведомления</h1><button class="btn secondary" onclick="readAll()">Прочитать все</button><button class="btn secondary" onclick="removeItem('notifications')">Очистить</button><h2></h2><div id="noticeList"></div></section>
+<section class="page" id="exams"><h1>Контрольные</h1>
+<div class="card"><p>Здесь будут материалы для подготовки к СОР, СОЧ и контрольным работам, которыми делятся ученики и другие участники сообщества.</p><p>Делитесь свежей информацией, помогайте друг другу и не забывайте, что вместе готовиться легче! ❤️</p></div>
+<a class="btn wide" href="https://t.me/smartscheduleofficial" target="_blank" rel="noopener noreferrer">Перейти в Telegram</a>
+<p class="muted">Есть полезные материалы? Делитесь ими с другими!</p></section>
+<section class="page" id="profile"><h1>Профиль</h1>
+<div class="card"><div class="photo"><img id="profileAvatar" alt="Ваше фото" hidden><i id="noAvatar"></i></div><label class="muted">Имя<input class="field" id="nameInput"></label><label class="btn secondary">Выбрать фото<input type="file" class="file" id="avatarInput" accept="image/*"></label> <button class="btn" onclick="saveProfile()">Сохранить</button></div>
+<h2>Статистика</h2><div class="card" id="stats"></div>
+<h2>Резервная копия</h2><button class="btn secondary" onclick="exportData()">Экспорт</button><label class="btn secondary" style="display:inline-block">Импорт<input type="file" id="importFile" accept=".json" hidden></label></section>
+<section class="page" id="admin"><h1>Админ-панель</h1>
+<div class="card" id="loginBox"><input class="field" id="email" type="email" placeholder="Email" autocomplete="username"><input class="field" id="pass" type="password" placeholder="Пароль" autocomplete="current-password"><button class="btn" onclick="login()">Войти</button></div>
+<div class="card" id="bossBox" hidden><button class="btn" id="seed" onclick="seed()" hidden>Загрузить расписание в базу</button><p>Вы вошли. Меняйте расписание во вкладке «Уроки».</p><button class="btn" onclick="showPage('schedule')">Открыть расписание</button><button class="btn danger" onclick="logout()">Выйти</button></div></section>
+</main>
+<nav id="nav"></nav>
+<dialog id="form"><form method="dialog" id="formBody"></form></dialog>
+<dialog id="ask"><form method="dialog"><p id="askText"></p><button class="btn" value="yes">Да</button><button class="btn secondary" value="no">Отмена</button></form></dialog>
+<div id="toast" class="card" hidden role="status"></div>
+<script>
+const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'],KEY='smart_schedule_40';
+const blank=()=>({profile:{name:'Ученик',avatar:''},lessons:[],tasks:[],tests:[],history:[],notifications:[]});
+const el=x=>document.getElementById(x),val=x=>el(x).value.trim();
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data;try{data={...blank(),...JSON.parse(localStorage.getItem(KEY))}}catch{data=blank()}
+let day=(new Date().getDay()+6)%7,seconds=2700,timer=null,toastId;
+const id=()=>Date.now()+Math.floor(Math.random()*1000);
+const none=t=>`<div class="empty">${t}</div>`;
+const btn=(label,call,cls='secondary')=>`<button type="button" class="btn ${cls}" onclick="${call}">${label}</button>`;
+function toast(t){el('toast').textContent=t;el('toast').hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>el('toast').hidden=true,3500)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch{toast('Не удалось сохранить: браузер не даёт записать данные');return false}}
+function ask(t){return new Promise(ok=>{const d=el('ask');el('askText').textContent=t;d.returnValue='';d.onclose=()=>ok(d.returnValue==='yes');d.showModal()})}
+function notice(message){data.notifications.unshift({id:id(),message,date:new Date().toLocaleString('ru-RU'),read:false});data.notifications.splice(100)}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));scrollTo(0,0)}
+function render(){
+ const t=data.tasks,done=t.filter(x=>x.done).length,p=t.length?Math.round(done/t.length*100):0,name=data.profile.name;
+ el('greeting').textContent='Привет, '+name+'!';el('headerName').textContent=name;
+ el('headerAvatar').hidden=!data.profile.avatar;if(data.profile.avatar)el('headerAvatar').src=data.profile.avatar;
+ el('profileAvatar').hidden=!data.profile.avatar;el('noAvatar').hidden=!!data.profile.avatar;if(data.profile.avatar)el('profileAvatar').src=data.profile.avatar;
+ el('currentDate').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+ el('totalTasks').textContent=t.length;el('doneTasks').textContent=done;el('percent').textContent=p+'%';el('ring').style.setProperty('--p',p+'%');
+ const chip=(l,on,c)=>`<button type="button" class="chip ${on?'on':''}" onclick="${c}">${l}</button>`;
+ el('gradeChips').innerHTML=['8А','8Б','8В','8Г'].map(c=>chip(c,el('grade').value===c,`setGrade('${c}')`)).join('');
+ el('filterChips').innerHTML=[['all','Все'],['active','Активные'],['done','Готовые']].map(([v,l])=>chip(l,el('filter').value===v,`el('filter').value='${v}';render()`)).join('');
+ el('dot').hidden=!data.notifications.some(x=>!x.read);
+ el('homeTasks').innerHTML=t.filter(x=>!x.done).sort((a,b)=>(a.deadline||'9').localeCompare(b.deadline||'9')).slice(0,4).map(x=>`<div class="item"><b>${safe(x.name)}</b><br><small>${safe(x.subject)} · ${safe(x.deadline||'Без срока')}</small></div>`).join('')||none('Нет активных заданий');
+ const wd=(new Date().getDay()+6)%7,sd=data.lessons.some(x=>x.day===wd)?wd:0;
+ el('todayTitle').textContent=sd===wd?'Потом сегодня':'Потом в понедельник';
+ const L=data.lessons.filter(x=>x.day===sd).sort((a,b)=>a.time.localeCompare(b.time)),f1=L[0];
+ el('next').innerHTML=f1?`<small>${sd===wd?'Первый урок сегодня':'Первый урок в понедельник'}</small><strong>${safe(f1.name)}</strong><span>${safe(f1.time)}${f1.room?', '+safe(f1.room):''}</span>`:'<strong>Уроков нет</strong>';
+ el('today').innerHTML=L.slice(1).map(x=>`<div class="item"><i>${safe(parseInt(x.time)||'•')}</i><div><b>${safe(x.name)}</b><small>${safe(x.room||'')}</small></div></div>`).join('')||none('Других уроков нет');
+ el('days').innerHTML=DAYS.map((d,i)=>btn(['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'][i],`day=${i};render()`,i===day?'active':'').replace('class="btn ','class="day-tab ')).join('');
+ el('dayName').textContent=DAYS[day];
+ el('lessonList').innerHTML=data.lessons.filter(x=>x.day===day).sort((a,b)=>a.time.localeCompare(b.time)).map(x=>`<div class="item"><b>${safe(x.time)} — ${safe(x.name)}</b><br><small>${safe(x.room)}</small><div>${btn('Удалить',`removeItem('lessons',${+x.id})`,'danger')}</div></div>`).join('')||none('На этот день уроков нет');
+ const f=el('filter').value;
+ el('taskList').innerHTML=t.filter(x=>f==='all'||(f==='done')===x.done).map(x=>`<div class="item ${x.done?'done':''}"><b>${safe(x.name)}</b><br><small>${safe(x.subject)} · ${safe(x.deadline||'Без срока')}</small><p>${safe(x.description)}</p>${btn(x.done?'Вернуть':'Выполнено',`toggleTask(${+x.id})`,'')}${btn('Изменить',`openForm('task',${+x.id})`)}${btn('Удалить',`removeItem('tasks',${+x.id})`,'danger')}</div>`).join('')||none('Заданий пока нет');
+ el('testList').innerHTML=data.tests.map(x=>`<div class="item"><b>${safe(x.name)}</b><br><small>${safe(x.subject)} · вопросов: ${(x.questions||[]).length}</small><div>${btn('Пройти',`takeTest(${+x.id})`,'')}${btn('Добавить вопрос',`openForm('question',${+x.id})`)}${btn('Удалить',`removeItem('tests',${+x.id})`,'danger')}</div></div>`).join('')||none('Тестов пока нет');
+ el('history').innerHTML=data.history.map(x=>`<div class="item">${safe(x)}</div>`).join('')||none('Результатов пока нет');
+ el('noticeList').innerHTML=data.notifications.map(x=>`<div class="item ${x.read?'':'unread'}"><b>${safe(x.message)}</b><br><small>${safe(x.date)} · ${x.read?'прочитано':'новое'}</small><div>${x.read?'':btn('Прочитано',`readOne(${+x.id})`,'')}${btn('Удалить',`removeItem('notifications',${+x.id})`,'danger')}</div></div>`).join('')||none('Уведомлений нет');
+ el('stats').textContent=`Выполнено заданий: ${done} из ${t.length}. Пройдено тестов: ${data.history.length}.`;
+}
+const input=(i,label,v='',type='text')=>`<input class="field" id="${i}" type="${type}" placeholder="${label}" aria-label="${label}" value="${safe(v)}">`;
+function openForm(kind,key){
+ const x=data.tasks.find(x=>x.id===key)||{};let h;
+ if(kind==='lesson')h='<h2>Новый урок</h2>'+input('fName','Предмет')+input('fTime','Номер урока, например 1')+input('fInfo','Кабинет или информация');
+ if(kind==='task')h='<h2>Задание</h2>'+input('fName','Название',x.name)+input('fSubject','Предмет',x.subject)+input('fInfo','Описание',x.description)+input('fDate','Срок',x.deadline,'date');
+ if(kind==='test')h='<h2>Новый тест</h2>'+input('fName','Название')+input('fSubject','Предмет');
+ if(kind==='question')h='<h2>Новый вопрос</h2>'+input('fName','Вопрос')+input('a0','Правильный ответ')+input('a1','Неверный ответ')+input('a2','Ещё неверный (необязательно)');
+ el('formBody').innerHTML=h+btn('Сохранить',`submitForm('${kind}',${+key||0})`,'')+btn('Отмена',"el('form').close()");el('form').showModal();
+}
+function submitForm(kind,key){
+ const name=val('fName');if(!name)return toast('Заполни первое поле');
+ if(kind==='lesson'){if(!val('fTime'))return toast('Укажи время');data.lessons.push({id:id(),name,time:val('fTime'),room:val('fInfo'),day});notice('Добавлен урок: '+name)}
+ if(kind==='task'){const f={name,subject:val('fSubject'),description:val('fInfo'),deadline:val('fDate')},x=data.tasks.find(x=>x.id===key);if(x)Object.assign(x,f);else{data.tasks.push({id:id(),done:false,...f});notice('Новое задание: '+name)}}
+ if(kind==='test')data.tests.push({id:id(),name,subject:val('fSubject'),questions:[]});
+ if(kind==='question'){const answers=[val('a0'),val('a1'),val('a2')].filter(Boolean);if(!val('a0')||!val('a1'))return toast('Нужны правильный и неверный ответы');const t=data.tests.find(x=>x.id===key);(t.questions||=[]).push({text:name,answers})}
+ save();render();el('form').close();
+}
+let quiz;
+function takeTest(key){
+ const t=data.tests.find(x=>x.id===key);if(!t.questions?.length)return toast('Сначала добавь вопросы');
+ quiz={t,order:t.questions.map(q=>[...q.answers].sort(()=>Math.random()-.5))};
+ el('formBody').innerHTML=`<h2>${safe(t.name)}</h2>`+t.questions.map((q,i)=>`<p><b>${safe(q.text)}</b></p>`+quiz.order[i].map((a,j)=>`<label class="field"><input type="radio" name="q${i}" value="${j}"> ${safe(a)}</label>`).join('')).join('')+btn('Проверить','checkTest()','')+btn('Отмена',"el('form').close()");el('form').showModal();
+}
+function checkTest(){
+ let right=0;const q=quiz.t.questions;
+ for(let i=0;i<q.length;i++){const c=document.querySelector(`[name=q${i}]:checked`);if(!c)return toast('Ответь на все вопросы');if(quiz.order[i][c.value]===q[i].answers[0])right++}
+ const result=`${quiz.t.name}: ${right} из ${q.length} · ${new Date().toLocaleDateString('ru-RU')}`;
+ data.history.unshift(result);save();render();el('form').close();toast(result);
+}
+function toggleTask(key){const x=data.tasks.find(x=>x.id===key);x.done=!x.done;save();render()}
+async function removeItem(list,key){if(!await ask(key?'Удалить?':'Очистить всё?'))return;data[list]=key?data[list].filter(x=>x.id!==key):[];save();render()}
+function readOne(key){data.notifications.find(x=>x.id===key).read=true;save();render()}
+function readAll(){data.notifications.forEach(x=>x.read=true);save();render()}
+function saveProfile(){data.profile.name=val('nameInput')||data.profile.name;save();render();toast('Профиль сохранён')}
+el('avatarInput').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const fail=()=>toast('Это фото не открывается. Выберите JPG или PNG');
+ const reader=new FileReader();
+ reader.onerror=fail;
+ reader.onload=()=>{
+  const img=new Image();img.onerror=fail;
+  img.onload=()=>{
+   const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=192;
+   c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);
+   data.profile.avatar=c.toDataURL('image/jpeg',.8);const ok=save();render();if(ok)toast('Фото обновлено');
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(f);e.target.value='';
+};
+function exportData(){const u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='smart-schedule-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+el('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(!['tasks','lessons'].every(k=>Array.isArray(d[k])))throw 0;if(!await ask('Заменить текущие данные?'))return;data={...blank(),...d};save();render();el('nameInput').value=data.profile.name;toast('Данные восстановлены')}catch{toast('Неверный файл')}e.target.value=''};r.readAsText(f)};
+const clock=()=>{el('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');el('clock').style.setProperty('--p',seconds/(el('duration').value*60)*100+'%')};
+function startTimer(){if(timer)return;if(!seconds)resetTimer();const end=Date.now()+seconds*1000;timer=setInterval(()=>{seconds=Math.max(0,Math.round((end-Date.now())/1000));clock();if(!seconds){pauseTimer();toast('Время вышло!')}},500)}
+function pauseTimer(){clearInterval(timer);timer=null}
+function resetTimer(){pauseTimer();seconds=el('duration').value*60;clock()}
+el('nav').innerHTML=[['home','Главная','M3 10l9-7 9 7v11H3z'],['schedule','Уроки','M4 5h16v16H4zM4 10h16M8 2v5M16 2v5'],['tasks','Задания','M4 12l5 5L20 6'],['exams','Контрольные','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],['profile','Профиль','M12 4a4 4 0 1 0 .1 0M4 21a8 8 0 0 1 16 0']].map(([p,l,d])=>`<button data-page="${p}" class="${p==='home'?'active':''}" onclick="showPage('${p}')"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${l}</button>`).join('');
+const soon=new Date(Date.now()+864e5).toLocaleDateString('en-CA');
+data.tasks.filter(x=>!x.done&&x.deadline&&x.deadline<=soon).forEach(x=>{const m='Приближается или прошёл срок: '+x.name;if(!data.notifications.some(n=>n.message===m))notice(m)});
+el('nameInput').value=data.profile.name;save();render();clock();
+let db,anns=[],owner=false;
+function drawAdmin(){
+ el('adminStats').textContent=`Объявлений: ${anns.length}. Заданий на этом устройстве: ${data.tasks.length}. Уроков: ${data.lessons.length}.`;
+ el('adminAnn').innerHTML=anns.map((a,i)=>`<div class="item">${safe(a.data().text)}<div>${btn('Удалить',`deleteAnn(${i})`,'danger')}</div></div>`).join('')||none('Объявлений пока нет');
+}
+async function publishAnn(){const text=val('annText');if(!owner||!text)return toast('Введи текст объявления');try{await db.doc('announcements/a'+Date.now()).set({text,ts:Date.now()});el('annText').value=''}catch{toast('Не удалось опубликовать')}}
+async function deleteAnn(i){const a=anns[i];if(!owner||!await ask('Удалить объявление для всех?'))return;try{await db.doc('announcements/'+a.id).delete()}catch{toast('Не удалось удалить')}}
+(async()=>{
+ const user=await window.claude?.use('user');owner=(await user?.isOwner())??false;
+ db=await window.claude?.use('db');if(!db)return;
+ if(owner){el('nav').insertAdjacentHTML('beforeend',`<button data-page="admin" onclick="showPage('admin');drawAdmin()"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>Админ</button>`)}
+ db.collection('announcements').onSnapshot(q=>{
+  anns=[...q.docs].sort((a,b)=>b.data().ts-a.data().ts);
+  anns.forEach(a=>{const m='Объявление: '+a.data().text;if(!data.notifications.some(n=>n.message===m))notice(m)});
+  save();render();if(owner)drawAdmin();
+ });
+})();
+
+// === НАСТРОЙКИ: вставьте значения из своего проекта Supabase ===
+const SB_URL='https://jbqwjoxtaaskmtdcqume.supabase.co';
+const SB_KEY='sb_publishable_N89GB9p0iy5V4USNUoNzmw_KItykAIz';
+let token='';
+// === РАСПИСАНИЕ 8 КЛАССОВ (с фото): дни через ;  уроки через ,  кабинет после : ===
+const BASE={
+'8А':'Классный час,Физика:31,Каз яз и лит:26/36,Русская лит:32,История К:10,Алгебра:34,Физ культура;Биология:28,Всемир ист:10,Иностр яз:33/26,Русский язык:38,Геометрия:34,Худ труд;Физ культура,Химия:36,Каз яз и лит:27/35,География:37,Информ и ИИ:29/35,Русская лит:32,Алгебра:34;Биология:28,Физ культура,История К:10,Каз яз и лит:26/19,Геометрия:34,Русский язык:32,Иностр яз:40/34;Физика:31,Каз яз и лит:27/19,География:37,Алгебра:39,Иностр яз:33/12,Русская лит:39,Химия:36',
+'8Б':'Классный час,Русская лит:37,История К:10,Алгебра:39,Каз яз и лит:27/19,Физ культура,Физика:31;Всемир ист:10,Русский язык:39,Биология:28,Худ труд,Иностр яз:33/12,Геометрия:34;Алгебра:34,Каз яз и лит:27/12,География:37,Химия:36,Физ культура,Информ и ИИ:29/35,Русская лит:32;Физ культура,Русский язык:32,Биология:28,Геометрия:34,История К:10,Иностр яз:33/37,Каз яз и лит:27/29;Русская лит:36,География:37,Каз яз и лит:27/35,Физика:31,Химия:36,Алгебра:34,Иностр яз:38/37',
+'8В':'Классный час,Русская лит:32,Каз яз и лит:27/19,Физика:31,Физ культура,История К:10,Алгебра:34;Русский язык:32,Иностр яз:33/27,Худ труд,Геометрия:34,Всемир ист:40,Биология:28;География:37,Алгебра:34,Физ культура,Русская лит:32,Химия:36,Каз яз и лит:39/19,Информ и ИИ:29/35;Каз яз и лит:27/26,Биология:28,Геометрия:40,Русский язык:32,Физ культура,История К:10,Иностр яз:26/19;Русская лит:32,Каз яз и лит:26/12,Химия:36,Иностр яз:33/38,География:37,Физика:31,Алгебра:34',
+'8Г':'Классный час,История К,Русская лит,Каз яз и лит,Алгебра,Физика,Физ культура;Геометрия,Худ труд,Русский язык,Всемир ист,Биология,Иностр яз;Русская лит,Каз яз и лит,Алгебра:39,Информ и ИИ,География,Химия:36,Физ культура;Русский язык,Каз яз и лит,Иностр яз,Физ культура,Биология:28,Геометрия:34,История К:10;География,Русская лит,Каз яз и лит,Химия:36,Алгебра:34,Иностр яз,Физика:31'};
+const baseRows=Object.entries(BASE).flatMap(([c,w])=>w.split(';').flatMap((d,day)=>d.split(',').map((l,i)=>{const [name,cab='']=l.split(':');return{day,time:(i+1)+' урок',name,room:c+'|'+cab}})));
+let dbRows=[],grade='8А';
+try{grade=localStorage.getItem('ss_class')||grade}catch{}
+function pick(){
+ const rows=dbRows.length?dbRows:baseRows.map((r,i)=>({id:-i-1,...r}));
+ data.lessons=rows.filter(r=>r.room.startsWith(grade+'|')).map(r=>({...r,room:r.room.split('|')[1]&&'каб. '+r.room.split('|')[1]}));
+ el('seed').hidden=!(token&&!dbRows.length);save();render();
+}
+function setGrade(c){grade=c;try{localStorage.setItem('ss_class',c)}catch{}el('grade').value=c;pick()}
+async function seed(){el('seed').disabled=true;try{await sb('/rest/v1/lessons','POST',baseRows);await loadLessons();toast('Расписание загружено')}catch{toast('Не загружено. Войдите заново')}el('seed').disabled=false}
+
+const shared=!!(SB_URL&&SB_KEY);
+async function sb(path,method='GET',body){
+ const r=await fetch(SB_URL+path,{method,headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=representation',...(token&&{Authorization:'Bearer '+token})},body:body&&JSON.stringify(body)});
+ if(!r.ok)throw new Error(r.status);return r.json();
+}
+async function loadLessons(){try{dbRows=(await sb('/rest/v1/lessons?select=*&order=id')).filter(r=>r.room.includes('|'));pick()}catch{toast('Не удалось обновить расписание')}}
+function bossMode(){document.body.classList.toggle('boss',!!token);el('loginBox').hidden=!!token;el('bossBox').hidden=!token;el('seed').hidden=!(token&&!dbRows.length)}
+async function login(){
+ if(!shared)return toast('Сначала заполните SB_URL и SB_KEY в файле');
+ try{token=(await sb('/auth/v1/token?grant_type=password','POST',{email:val('email'),password:el('pass').value})).access_token;el('pass').value='';bossMode()}catch{toast('Неверный email или пароль')}
+}
+function logout(){token='';bossMode()}
+if(shared){
+ document.body.classList.add('shared');
+ const localSubmit=submitForm,localRemove=removeItem;
+ submitForm=async(kind,key)=>{
+  if(kind!=='lesson')return localSubmit(kind,key);
+  const name=val('fName'),time=val('fTime');if(!name||!time)return toast('Укажите предмет и номер урока');
+  if(!dbRows.length)return toast('Сначала нажмите «Загрузить расписание в базу» в админке');
+  try{await sb('/rest/v1/lessons','POST',{name,time:/^\d+$/.test(time)?time+' урок':time,room:grade+'|'+val('fInfo').replace('|',''),day});el('form').close();await loadLessons()}catch{toast('Не сохранено. Войдите в админку заново')}
+ };
+ removeItem=async(list,key)=>{
+  if(list!=='lessons')return localRemove(list,key);
+  if(key<0)return toast('Сначала загрузите расписание в базу');
+  if(!await ask('Удалить урок для всех?'))return;
+  try{const gone=await sb('/rest/v1/lessons?id=eq.'+key,'DELETE');if(!gone.length)throw 0;await loadLessons()}catch{toast('Не удалено. Войдите в админку заново')}
+ };
+ loadLessons();
+}
+setGrade(grade);
+const openAdmin=()=>{if(location.hash==='#admin')showPage('admin')};
+addEventListener('hashchange',openAdmin);openAdmin();
+</script></body></html>
